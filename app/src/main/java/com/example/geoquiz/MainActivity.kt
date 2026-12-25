@@ -48,12 +48,16 @@ class MainActivity : ComponentActivity() {
 fun GeoQuizScreen() {
     // Индекс текущего вопроса
     var currentIndex by remember { mutableStateOf(0) }
+    // Отвечен ли текущий вопрос
+    var answered by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
     val currentQuestion = questionBank[currentIndex]
 
     // Проверка ответа
     fun checkAnswer(userAnswer: Boolean) {
+        if (answered) return
+        answered = true
         if (userAnswer == currentQuestion.answer) {
             Toast.makeText(context, "Правильно", Toast.LENGTH_SHORT).show()
         } else {
@@ -77,10 +81,12 @@ fun GeoQuizScreen() {
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            // Кнопки ответов
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Button(onClick = { checkAnswer(true) }) { Text("True") }
-                Button(onClick = { checkAnswer(false) }) { Text("False") }
+            // Кнопки True/False скрываются после ответа на текущий вопрос
+            if (!answered) {
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Button(onClick = { checkAnswer(true) }) { Text("True") }
+                    Button(onClick = { checkAnswer(false) }) { Text("False") }
+                }
             }
 
             Spacer(modifier = Modifier.height(32.dp))
@@ -90,6 +96,7 @@ fun GeoQuizScreen() {
                 onClick = {
                     if (currentIndex < questionBank.lastIndex) {
                         currentIndex++
+                        answered = false
                     }
                 }
             ) {
