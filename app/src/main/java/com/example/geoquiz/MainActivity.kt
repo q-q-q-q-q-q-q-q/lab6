@@ -53,6 +53,8 @@ fun GeoQuizScreen() {
 
     val context = LocalContext.current
     val currentQuestion = questionBank[currentIndex]
+    // Текущий вопрос — последний?
+    val isLastQuestion = currentIndex == questionBank.lastIndex
 
     // Проверка ответа
     fun checkAnswer(userAnswer: Boolean) {
@@ -91,16 +93,18 @@ fun GeoQuizScreen() {
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            // Кнопка Next — переход к следующему вопросу
-            Button(
-                onClick = {
-                    if (currentIndex < questionBank.lastIndex) {
-                        currentIndex++
-                        answered = false
+            // Кнопка Next: блокируется и скрывается после ответа на последний вопрос
+            if (!(answered && isLastQuestion)) {
+                Button(
+                    onClick = {
+                        if (!isLastQuestion) {
+                            currentIndex++
+                            answered = false
+                        }
                     }
+                ) {
+                    Text("Next")
                 }
-            ) {
-                Text("Next")
             }
         }
     }
