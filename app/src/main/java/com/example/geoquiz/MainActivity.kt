@@ -5,16 +5,26 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.geoquiz.ui.theme.GeoQuizTheme
+
+// Цвета оформления
+private val BackgroundGray = Color(0xFFE0E0E0)
+private val PurpleDark = Color(0xFF3D04C3)
+private val PurpleBright = Color(0xFF6B04FF)
 
 // Вопрос: текст утверждения и правильный ответ
 data class Question(
@@ -76,17 +86,49 @@ fun GeoQuizScreen() {
         }
     }
 
-    Surface(modifier = Modifier.fillMaxSize()) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(BackgroundGray)
+    ) {
+        // Заголовок с градиентом
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(
+                        colorStops = arrayOf(
+                            0.0f to PurpleDark,
+                            0.45f to PurpleBright,
+                            1.0f to PurpleBright
+                        )
+                    )
+                )
+                .statusBarsPadding()
+                .padding(vertical = 24.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "GeoQuiz",
+                color = Color.White,
+                fontSize = 32.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+
+        // Тело: вопрос и кнопки
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .weight(1f)
+                .fillMaxWidth()
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
             Text(
                 text = currentQuestion.text,
-                fontSize = 24.sp,
+                color = Color.Black,
+                fontSize = 22.sp,
                 textAlign = TextAlign.Center
             )
 
@@ -95,8 +137,8 @@ fun GeoQuizScreen() {
             // Кнопки True/False скрываются после ответа на текущий вопрос
             if (!answered) {
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Button(onClick = { checkAnswer(true) }) { Text("True") }
-                    Button(onClick = { checkAnswer(false) }) { Text("False") }
+                    QuizButton("True") { checkAnswer(true) }
+                    QuizButton("False") { checkAnswer(false) }
                 }
             }
 
@@ -104,15 +146,11 @@ fun GeoQuizScreen() {
 
             // Кнопка Next: блокируется и скрывается после ответа на последний вопрос
             if (!(answered && isLastQuestion)) {
-                Button(
-                    onClick = {
-                        if (!isLastQuestion) {
-                            currentIndex++
-                            answered = false
-                        }
+                QuizButton("Next") {
+                    if (!isLastQuestion) {
+                        currentIndex++
+                        answered = false
                     }
-                ) {
-                    Text("Next")
                 }
             }
         }
@@ -127,6 +165,23 @@ fun GeoQuizScreen() {
             confirmButton = {
                 TextButton(onClick = { showResult = false }) { Text("OK") }
             }
+        )
+    }
+}
+
+@Composable
+fun QuizButton(text: String, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        shape = RoundedCornerShape(12.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = PurpleBright,
+            contentColor = Color.White
+        )
+    ) {
+        Text(
+            text = text,
+            fontSize = 18.sp
         )
     }
 }
