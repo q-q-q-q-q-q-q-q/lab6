@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -105,14 +106,15 @@ fun GeoQuizScreen() {
                     )
                 )
                 .statusBarsPadding()
-                .padding(vertical = 24.dp),
-            contentAlignment = Alignment.Center
+                .padding(vertical = 20.dp),
+            contentAlignment = Alignment.BottomStart
         ) {
             Text(
                 text = "GeoQuiz",
                 color = Color.White,
                 fontSize = 32.sp,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                style = TextStyle(textAlign = TextAlign.Left)
             )
         }
 
@@ -136,7 +138,7 @@ fun GeoQuizScreen() {
 
             // Кнопки True/False скрываются после ответа на текущий вопрос
             if (!answered) {
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(86.dp)) {
                     QuizButton("True") { checkAnswer(true) }
                     QuizButton("False") { checkAnswer(false) }
                 }
