@@ -50,6 +50,10 @@ fun GeoQuizScreen() {
     var currentIndex by remember { mutableStateOf(0) }
     // Отвечен ли текущий вопрос
     var answered by remember { mutableStateOf(false) }
+    // Количество правильных ответов
+    var correctAnswers by remember { mutableStateOf(0) }
+    // Показывать ли результат
+    var showResult by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
     val currentQuestion = questionBank[currentIndex]
@@ -61,9 +65,14 @@ fun GeoQuizScreen() {
         if (answered) return
         answered = true
         if (userAnswer == currentQuestion.answer) {
+            correctAnswers++
             Toast.makeText(context, "Правильно", Toast.LENGTH_SHORT).show()
         } else {
             Toast.makeText(context, "Неправильно", Toast.LENGTH_SHORT).show()
+        }
+        // После ответа на последний вопрос показываем результат
+        if (isLastQuestion) {
+            showResult = true
         }
     }
 
@@ -107,5 +116,17 @@ fun GeoQuizScreen() {
                 }
             }
         }
+    }
+
+    // Результат на всплывающей панели после последнего вопроса
+    if (showResult) {
+        AlertDialog(
+            onDismissRequest = { showResult = false },
+            title = { Text("Результат") },
+            text = { Text("Правильных ответов: $correctAnswers из ${questionBank.size}") },
+            confirmButton = {
+                TextButton(onClick = { showResult = false }) { Text("OK") }
+            }
+        )
     }
 }
